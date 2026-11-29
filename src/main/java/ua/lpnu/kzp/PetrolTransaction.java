@@ -20,4 +20,8 @@ public final class PetrolTransaction extends FuelTransaction {
         // Знижка 2% при наявності картки лояльності
         return hasLoyaltyCard ? cost * 0.98 : cost;
     }
+    @Override
+ public double getPricePerLiter() {
+    return pricePerLiter;
+ }
 }
