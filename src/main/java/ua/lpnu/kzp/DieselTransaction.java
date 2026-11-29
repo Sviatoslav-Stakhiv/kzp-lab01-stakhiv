@@ -23,4 +23,9 @@ public final class DieselTransaction extends FuelTransaction {
         }
         return cost;
     }
+    
+    @Override
+    public double getPricePerLiter() {
+        return pricePerLiter;
+    }
 }

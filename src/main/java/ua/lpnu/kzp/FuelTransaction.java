@@ -12,7 +12,6 @@ public abstract class FuelTransaction {
 
     /** Створює транзакцію з перевіреними базовими полями. */
     protected FuelTransaction(String date, int column, FuelKind kind, double liters) {
-        // Викликаємо статичні методи для перевірки до того, як присвоїти поля
         this.date = validateDate(date);
         this.kind = Objects.requireNonNull(kind, "Категорія пального не може бути null");
         this.column = validateColumn(column);
@@ -49,6 +48,9 @@ public abstract class FuelTransaction {
     /** Поліморфний метод: обчислює вартість пального. */
     public abstract double calculateCost();
 
+    /** Повертає ціну за один літр пального. */
+    public abstract double getPricePerLiter();
+
     @Override
     public final boolean equals(Object other) {
         if (this == other) return true;
@@ -68,11 +70,9 @@ public abstract class FuelTransaction {
     public String toString() {
         return String.format(Locale.ROOT, "%s (Колонка %d): %.2f л - %.2f грн", 
                              kind.label(), column, liters, calculateCost());
-
     }
-    /**
-     * Заглушка фіналізатора для уникнення попереджень SpotBugs (CT_CONSTRUCTOR_THROW).
-     */
+
+    /** Заглушка фіналізатора для уникнення попереджень SpotBugs (CT_CONSTRUCTOR_THROW). */
     @Override
     @SuppressWarnings("removal")
     protected final void finalize() throws Throwable {
