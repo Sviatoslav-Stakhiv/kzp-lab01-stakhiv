@@ -1,25 +1,39 @@
-# Облік транзакцій АЗС (Варіант 24) — Лабораторна робота № 4
+Лабораторна робота № 5: Параметризоване сховище, винятки й CSV-експорт у Java-проєкті
+Предметна область (Варіант 24): Заправка (FuelTransaction, FuelTransactionRecord)
 
-Кросплатформний Maven-проєкт на Java 21 для обробки транзакцій автозаправної станції з використанням декларативних конвеєрів **Stream API**, поліморфної об'єктної моделі, статичного аналізу SpotBugs та CI/CD на Windows, macOS і Ubuntu.
+Версія продукту: 5.0.0
 
-## Основні можливості (v4.0.0)
-- **Поліморфна модель:** `FuelTransaction` (базовий клас), `PetrolTransaction`, `DieselTransaction`, `FuelKind` (enum).
-- **Потокові запити (`FuelQueries`):**
-  1. `filterLitersAboveThreshold` — відбір заправок понад `30.0` л (`filter`).
-  2. `mapColumnNames` — проєкція номерів колонок у текстові назви (`map`).
-  3. `revenueByFuelKind` — групування сумарного виторгу за видом пального через `EnumMap` (`Collectors.groupingBy`).
-  4. `pricePerLiterStatistics` — зведена статистика ціни за літр (`Collectors.summarizingDouble`).
-  5. `topByLitersAndDate` — топ-$N$ заправок за літрами (спадання) та датою (зростання) (`Comparator.reversed().thenComparing`, `sorted`, `limit`).
-  6. `findByColumnAndDate` — безпечний пошук за колонкою і датою з поверненням `Optional<FuelTransaction>`.
+Стек технологій: Java 21, Maven Wrapper, JUnit 5.12.2, SpotBugs 4.9.7.0, Maven Shade Plugin 3.6.0, GitHub Actions (Ubuntu, Windows, macOS).
 
-## Збірка, перевірка та запуск
+Опис реалізації
+Проєкт продовжує розвиток наскрізного застосунку обліку транзакцій заправки:
 
-```bash
-# Запуск модульних тестів та перевірка SpotBugs
+Рефакторинг типу дати: поле date в усій поліморфній моделі (FuelTransaction, PetrolTransaction, DieselTransaction), фабриці TransactionFactory та потокових запитах FuelQueries переведено на java.time.LocalDate.
+
+Параметризоване сховище (Repository<T>): типобезпечне сховище без raw types із методами add(T), all() (повертає незмінний знімок List.copyOf) та find(Predicate<? super T>).
+
+Власний checked-виняток (DataStorageException): розширює Exception, має конструктори (String message) та (String message, Throwable cause) для збереження першопричини (IOException, DateTimeParseException, IllegalArgumentException, IllegalAccessException).
+
+Анотація @CsvColumn та рефлексивний CsvExporter:
+
+Анотація @CsvColumn(value) має @Retention(RetentionPolicy.RUNTIME) і @Target(ElementType.FIELD).
+
+CsvExporter.write(Path, Class<T>, List<? extends T>) не прив'язаний до жодного конкретного класу, знаходить поля з @CsvColumn по всій ієрархії класів, сортує їх детерміновано за іменем Java-поля (Field::getName), екранує коми, подвійні лапки та перенесення рядків і записує файл у кодуванні StandardCharsets.UTF_8.
+
+Документний CsvParser та round-trip відновлення:
+
+Скінченний автомат (quoted / quoteClosed) розрізняє коми та перенесення рядка всередині й поза лапками.
+
+FuelTransactionRecord містить анотовані поля варіанта (station, fuel, liters, price, date -> CSV-заголовок дата,пальне,літри,ціна,колонка) та статичні методи fromCsv і fromFields.
+
+Збірка, перевірка та запуск
+Bash
+# Запуск тестів і статичного аналізу SpotBugs
 ./mvnw clean verify
 
-# Пакування виконуваного JAR
+# Збірка виконуваного JAR
 ./mvnw package
 
-# Запуск програми
-java -Dfile.encoding=UTF-8 -jar target/lab01-4.0.0.jar
+# Запуск застосунку
+java -jar target/lab01-5.0.0.jar
+(У Windows використовуйте .\mvnw.cmd замість ./mvnw.)

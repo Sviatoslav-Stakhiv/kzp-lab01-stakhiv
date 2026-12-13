@@ -2,6 +2,7 @@ package ua.lpnu.kzp;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.LocalDate;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
@@ -11,18 +12,17 @@ import org.junit.jupiter.api.Test;
 class FuelQueriesTest {
 
     private final List<FuelTransaction> sample = List.of(
-            new DieselTransaction("2026-10-15", 1, 40.5, 52.0, true),   // > 30
-            new PetrolTransaction("2026-10-15", 2, 25.0, 55.5, false),  // < 30
-            new DieselTransaction("2026-10-16", 3, 150.0, 52.0, true),  // > 30 (знижка 5%)
-            new PetrolTransaction("2026-10-17", 1, 30.0, 56.0, true),   // == 30 (межа фільтра!)
-            new DieselTransaction("2026-10-14", 2, 65.0, 51.5, false),  // > 30 (65 л, пізніша дата)
-            new PetrolTransaction("2026-10-12", 4, 65.0, 54.0, true)    // > 30 (65 л, раніша дата)
+            new DieselTransaction(LocalDate.of(2026, 10, 15), 1, 40.5, 52.0, true),   // > 30
+            new PetrolTransaction(LocalDate.of(2026, 10, 15), 2, 25.0, 55.5, false),  // < 30
+            new DieselTransaction(LocalDate.of(2026, 10, 16), 3, 150.0, 52.0, true),  // > 30 (знижка 5%)
+            new PetrolTransaction(LocalDate.of(2026, 10, 17), 1, 30.0, 56.0, true),   // == 30 (межа фільтра!)
+            new DieselTransaction(LocalDate.of(2026, 10, 14), 2, 65.0, 51.5, false),  // > 30 (65 л, пізніша дата)
+            new PetrolTransaction(LocalDate.of(2026, 10, 12), 4, 65.0, 54.0, true)    // > 30 (65 л, раніша дата)
     );
 
     @Test
     void filtersStrictlyAboveThreshold() {
         List<FuelTransaction> filtered = FuelQueries.filterLitersAboveThreshold(sample);
-        // 30.0 не проходить, бо умова "понад поріг" (> 30.0)
         assertEquals(4, filtered.size());
     }
 
@@ -60,11 +60,9 @@ class FuelQueriesTest {
         List<FuelTransaction> top5 = FuelQueries.topByLitersAndDate(sample, 5);
         assertEquals(5, top5.size());
         assertEquals(150.0, top5.get(0).getLiters());
-        // При однакових 65.0 л першим має йти запис із ранішою датою (2026-10-12)
-        assertEquals("2026-10-12", top5.get(1).getDate());
-        assertEquals("2026-10-14", top5.get(2).getDate());
+        assertEquals(LocalDate.of(2026, 10, 12), top5.get(1).getDate());
+        assertEquals(LocalDate.of(2026, 10, 14), top5.get(2).getDate());
 
-        // Крайові значення N
         assertTrue(FuelQueries.topByLitersAndDate(sample, 0).isEmpty());
         assertEquals(6, FuelQueries.topByLitersAndDate(sample, 100).size());
         assertThrows(IllegalArgumentException.class, () -> FuelQueries.topByLitersAndDate(sample, -1));
@@ -72,11 +70,11 @@ class FuelQueriesTest {
 
     @Test
     void findsByColumnAndDateOrReturnsEmptyOptional() {
-        Optional<FuelTransaction> found = FuelQueries.findByColumnAndDate(sample, 3, "2026-10-16");
+        Optional<FuelTransaction> found = FuelQueries.findByColumnAndDate(sample, 3, LocalDate.of(2026, 10, 16));
         assertTrue(found.isPresent());
         assertEquals(150.0, found.get().getLiters());
 
-        Optional<FuelTransaction> missing = FuelQueries.findByColumnAndDate(sample, 99, "2026-01-01");
+        Optional<FuelTransaction> missing = FuelQueries.findByColumnAndDate(sample, 99, LocalDate.of(2026, 1, 1));
         assertTrue(missing.isEmpty());
     }
 
@@ -88,6 +86,6 @@ class FuelQueriesTest {
 
         assertTrue(FuelQueries.filterLitersAboveThreshold(List.of()).isEmpty());
         assertEquals(0, FuelQueries.pricePerLiterStatistics(List.of()).getCount());
-        assertTrue(FuelQueries.findByColumnAndDate(List.of(), 1, "2026-10-15").isEmpty());
+        assertTrue(FuelQueries.findByColumnAndDate(List.of(), 1, LocalDate.of(2026, 10, 15)).isEmpty());
     }
 }

@@ -1,5 +1,6 @@
 package ua.lpnu.kzp;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.DoubleSummaryStatistics;
 import java.util.EnumMap;
@@ -67,7 +68,7 @@ public final class FuelQueries {
 
     /** Optional-пошук: знаходить першу транзакцію за номером колонки та датою. */
     public static Optional<FuelTransaction> findByColumnAndDate(
-            List<FuelTransaction> transactions, int column, String date) {
+            List<FuelTransaction> transactions, int column, LocalDate date) {
         Objects.requireNonNull(date, "Дата пошуку не може бути null");
         return streamOf(transactions)
                 .filter(t -> t.getColumn() == column && t.getDate().equals(date))
