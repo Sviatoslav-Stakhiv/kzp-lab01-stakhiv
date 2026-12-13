@@ -1,29 +1,22 @@
 package ua.lpnu.kzp;
 
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Objects;
 
 /** Спільний абстрактний тип для транзакцій заправки. */
 public abstract class FuelTransaction {
-    private final String date;
+    private final LocalDate date;
     private final int column;
     private final FuelKind kind;
     private final double liters;
 
     /** Створює транзакцію з перевіреними базовими полями. */
-    protected FuelTransaction(String date, int column, FuelKind kind, double liters) {
-        this.date = validateDate(date);
+    protected FuelTransaction(LocalDate date, int column, FuelKind kind, double liters) {
+        this.date = Objects.requireNonNull(date, "Дата не може бути null");
         this.kind = Objects.requireNonNull(kind, "Категорія пального не може бути null");
         this.column = validateColumn(column);
         this.liters = validateLiters(liters);
-    }
-
-    private static String validateDate(String date) {
-        Objects.requireNonNull(date, "Дата не може бути null");
-        if (date.isBlank()) {
-            throw new IllegalArgumentException("Дата не може бути порожньою");
-        }
-        return date;
     }
 
     private static int validateColumn(int column) {
@@ -40,7 +33,7 @@ public abstract class FuelTransaction {
         return liters;
     }
 
-    public final String getDate() { return date; }
+    public final LocalDate getDate() { return date; }
     public final int getColumn() { return column; }
     public final FuelKind getKind() { return kind; }
     public final double getLiters() { return liters; }
@@ -56,9 +49,9 @@ public abstract class FuelTransaction {
         if (this == other) return true;
         if (other == null || getClass() != other.getClass()) return false;
         FuelTransaction that = (FuelTransaction) other;
-        return column == that.column &&
-               Double.compare(that.liters, liters) == 0 &&
-               date.equals(that.date);
+        return column == that.column
+                && Double.compare(that.liters, liters) == 0
+                && date.equals(that.date);
     }
 
     @Override
@@ -68,8 +61,8 @@ public abstract class FuelTransaction {
 
     @Override
     public String toString() {
-        return String.format(Locale.ROOT, "%s (Колонка %d): %.2f л - %.2f грн", 
-                             kind.label(), column, liters, calculateCost());
+        return String.format(Locale.ROOT, "%s (Колонка %d, %s): %.2f л - %.2f грн",
+                kind.label(), column, date, liters, calculateCost());
     }
 
     /** Заглушка фіналізатора для уникнення попереджень SpotBugs (CT_CONSTRUCTOR_THROW). */

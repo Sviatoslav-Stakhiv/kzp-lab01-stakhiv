@@ -8,9 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/** Контролер обробки транзакцій заправки, агрегації звіту та CSV-експорту. */
 public class FuelController {
 
-public void run(AppArguments args) {
+    public void run(AppArguments args) {
         Path input = Path.of(args.inputPath());
         Path output = Path.of(args.outputPath());
 
@@ -22,28 +23,47 @@ public void run(AppArguments args) {
             return;
         }
 
-        List<FuelTransaction> transactions = new ArrayList<>();
+        Repository<FuelTransaction> repository = new Repository<>();
         List<String> errors = new ArrayList<>();
 
         for (int index = 0; index < lines.size(); index++) {
             try {
-                // Використовуємо нову фабрику замість FuelTransaction.fromCsv
                 FuelTransaction transaction = TransactionFactory.fromCsv(lines.get(index));
-                transactions.add(transaction);
+                repository.add(transaction);
             } catch (IllegalArgumentException exception) {
                 errors.add(String.format(Locale.ROOT, "Рядок %d: %s", index + 1, exception.getMessage()));
             }
         }
 
+        List<FuelTransaction> transactions = repository.all();
         double totalLiters = transactions.stream().mapToDouble(FuelTransaction::getLiters).sum();
-        
-        // Використовуємо поліморфний метод calculateCost замість старого getPricePerLiter
         double totalCost = transactions.stream().mapToDouble(FuelTransaction::calculateCost).sum();
-        
         double avgPrice = totalLiters == 0 ? 0 : totalCost / totalLiters;
 
         FuelSummary summary = new FuelSummary(transactions.size(), totalLiters, totalCost, avgPrice);
         writeReport(summary, errors, output);
+
+        Path csvOutput = Path.of("target", "fuel-records.csv");
+        exportAndVerifyRoundTrip(transactions, csvOutput);
+    }
+
+    private void exportAndVerifyRoundTrip(List<FuelTransaction> transactions, Path csvOutput) {
+        List<FuelTransactionRecord> records = transactions.stream()
+                .map(FuelTransactionRecord::fromTransaction)
+                .toList();
+        try {
+            CsvExporter.write(csvOutput, FuelTransactionRecord.class, records);
+            String csvContent = Files.readString(csvOutput, StandardCharsets.UTF_8);
+            List<List<String>> rows = CsvParser.parseDocument(csvContent);
+            List<FuelTransactionRecord> restored = new ArrayList<>();
+            for (int i = 1; i < rows.size(); i++) {
+                restored.add(FuelTransactionRecord.fromFields(rows.get(i)));
+            }
+            System.out.printf(Locale.ROOT, "CSV-експорт: %s (round-trip: %b)%n",
+                    csvOutput, records.equals(restored));
+        } catch (DataStorageException | IOException exception) {
+            System.out.printf(Locale.ROOT, "Помилка CSV-експорту: %s%n", exception.getMessage());
+        }
     }
 
     private void writeReport(FuelSummary summary, List<String> errors, Path output) {
