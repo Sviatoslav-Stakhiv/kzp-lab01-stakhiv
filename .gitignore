@@ -5,3 +5,11 @@ target/
 *.class
 .DS_Store
 Thumbs.db
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.pytest_cache/
+.ruff_cache/
+.venv/

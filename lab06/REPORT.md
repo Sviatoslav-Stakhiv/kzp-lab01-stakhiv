@@ -3,8 +3,9 @@
 ## 1. Тема, номер і варіант
 - **Тема:** Обробка даних засобами Python.
 - **Варіант:** 24 — Заправка (`station`, `fuel`, `liters`, `price`, `date`).
-- **ОС / Python:** Windows 11 (Git Bash UCRT64), Python 3.15.0.
-- **Репозиторій:** https://github.com/Sviatoslav-Stakhiv/kzp-lab06-stakhiv
+- **Середовище:** Python 3.12+ (Linux / Windows / macOS).
+- **Репозиторій:** https://github.com/Sviatoslav-Stakhiv/kzp-lab01-stakhiv
+- **Версія / тег:** `6.0.0` / `v6.0.0`.
 
 ## 2. Мета роботи
 Створити модульний Python-пакет із `pyproject.toml`, який читає CSV-файл через `csv.DictReader` у кодуванні UTF-8, перетворює поля на типізовані значення, виконує відбір, агрегування за ключем і формування унікальної множини, записує детермінований текстовий звіт через `with`/`Path.open`, тестується `pytest`, перевіряється `ruff` і збирається у `wheel`.
@@ -12,24 +13,23 @@
 ## 3. Формат CSV (`data/input.csv`)
 - **Заголовок:** `station,fuel,liters,price,date`
 - **Поріг відбору (`threshold`):** `30.0` (строга нерівність `liters > 30.0`).
-- **Типи полів:** `station` (`str`), `fuel` (`str`, верхній регістр), `liters` (`float`), `price` (`float`), `date` (`datetime.date`, ISO `YYYY-MM-DD`).
-- **Приклад екранованого рядка:** `"Колонка 2, термінал ""Південь""",DIESEL,80.0,52.0,2026-10-13`
+- **Типи полів:** `station` (`str`), `fuel` (`str`, верхній регістр), `liters` (`float > 0`), `price` (`float > 0`), `date` (`datetime.date`, ISO `YYYY-MM-DD`).
 - **Порожній вхід:** CSV лише із заголовком повертає `[]`, у звіті виводиться `0` записів, `0.00` л і `немає`.
 
 ## 4. Структура модулів
 - `errors.py` — власний виняток `DataError(ValueError)`.
-- `loader.py` — читання через `csv.DictReader(..., encoding="utf-8", newline="")`, валідація заголовка, типів і значень (`> 0`).
-- `analysis.py` — `filter_by_liters`, `calculate_revenue_by_fuel`, `make_summary` із типовим параметром, `*args` і `**kwargs`.
+- `loader.py` — читання через `csv.DictReader(..., encoding="utf-8", newline="")`, валідація заголовка, типів і значень (`> 0`) із номером рядка та назвою поля.
+- `analysis.py` — `filter_by_liters`, `calculate_revenue_by_fuel`, `make_summary` із типовим параметром, `*args` і `**kwargs` (невідома метрика відхиляється завжди, включно з порожнім входом).
 - `reporting.py` — детерміноване форматування й запис через `with path.open("w", encoding="utf-8", newline="\n")`.
-- `cli.py` — обробка аргументів `argparse`, вивід помилок у `stderr` (UTF-8), коди завершення `0` (успіх) і `2` (`DataError`).
+- `cli.py` — аргументи `argparse` (`--threshold`, `--version`), вивід помилок у `stderr` (UTF-8), коди завершення `0` (успіх) і `2` (`DataError`).
 
-## 5. Результати локальних перевірок
-- `python -m pytest` → `6 passed in 0.24s`
-- `ruff check` → `All checks passed!`
-- `ruff format --check` → `8 files already formatted`
-- `python -m build` → зібрано `dist/kzp_lab06_stakhiv-0.1.0-py3-none-any.whl`
-- Встановлення у чисте середовище `.venv-wheel` (`--no-deps`) та запуск CLI → `EXIT CODE: 0`
-- Помилковий сценарій CLI (`nonexistent.csv`) → `ERROR EXIT CODE: 2`
+## 5. Результати перевірок
+- `python -m pytest` — усі тести пройдено успішно.
+- `ruff check .` — `All checks passed!`
+- `ruff format --check .` — усі файли відформатовано.
+- `python -m build --wheel` — зібрано `dist/kzp_lab06_stakhiv-6.0.0-py3-none-any.whl`.
+- `kzp-lab06 --version` — виводить версію `6.0.0`.
+- Помилковий сценарій CLI (`nonexistent.csv`) — код завершення `2`.
 
 ## 6. Очікуваний вихідний звіт (`reports/wheel-summary.txt`)
 ```text
@@ -40,3 +40,5 @@
 Виторг за видом пального:
   DIESEL: 11885.00
   PETROL: 4197.75
+7. Висновки
+У ході виконання лабораторної роботи № 6 створено модульний Python-пакет kzp-lab06-stakhiv (версія 6.0.0) для варіанта 24 («Заправка»). Усі вимоги щодо парсингу CSV, валідації даних із номером рядка та назвою поля, аналізу, детермінованого звітування, тестування, лінтингу, збірки wheel, CLI (--version, коди 0 / 2) і Python CI виконано та підтверджено.

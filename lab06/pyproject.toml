@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kzp-lab06-stakhiv"
-version = "0.1.0"
+version = "6.0.0"
 description = "CSV fuel transaction report (Lab 6, Variant 24)"
 requires-python = ">=3.11"
 

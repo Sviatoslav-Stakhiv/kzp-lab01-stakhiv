@@ -62,7 +62,7 @@ def test_invalid_number_and_missing_value_raise(tmp_path: Path) -> None:
         "station,fuel,liters,price,date\nКолонка 1,PETROL,10.0,55.5\n",
         encoding="utf-8",
     )
-    with pytest.raises(DataError, match="відсутнє обов'язкове поле"):
+    with pytest.raises(DataError, match="поле 'date'"):
         load_records(missing_val)
 
 
@@ -95,3 +95,19 @@ def test_write_report_and_cli(tmp_path: Path) -> None:
     bad_csv = tmp_path / "bad.csv"
     bad_csv.write_text("bad\n", encoding="utf-8")
     assert main([str(bad_csv), str(out_file)]) == 2
+
+
+def test_unknown_metric_rejected_on_empty_input() -> None:
+    from kzp_lab06.analysis import make_summary
+
+    with pytest.raises(ValueError, match="Невідома метрика"):
+        make_summary([], "unknown_metric")
+
+
+def test_cli_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
+    from kzp_lab06.cli import main
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--version"])
+    assert exc_info.value.code == 0
+    assert "6.0.0" in capsys.readouterr().out

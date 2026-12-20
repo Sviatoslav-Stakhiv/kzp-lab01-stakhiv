@@ -2,6 +2,8 @@
 
 from collections.abc import Iterable
 
+ALLOWED_METRICS = {"liters", "price", "revenue"}
+
 
 def filter_by_liters(
     records: Iterable[dict[str, object]],
@@ -31,6 +33,10 @@ def make_summary(
     **labels: str,
 ) -> dict[str, object]:
     """Формує підсумок за відібраними записами, включаючи довільні метрики (*args, **kwargs)."""
+    for metric in metrics:
+        if metric not in ALLOWED_METRICS or any(metric not in record for record in records):
+            raise ValueError(f"Невідома метрика: {metric}")
+
     selected = filter_by_liters(records, threshold=threshold)
     stations = sorted({str(record["station"]) for record in selected})
     total_liters = sum(float(record["liters"]) for record in selected)
@@ -48,8 +54,6 @@ def make_summary(
     }
 
     for metric in metrics:
-        if records and any(metric not in record for record in records):
-            raise ValueError(f"Невідома метрика: {metric}")
         result[labels.get(metric, metric)] = sum(float(record[metric]) for record in selected)
 
     return result
