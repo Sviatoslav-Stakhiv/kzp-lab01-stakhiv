@@ -10,7 +10,7 @@ REQUIRED_FIELDS = ("station", "fuel", "liters", "price", "date")
 
 
 def load_records(path: Path) -> list[dict[str, object]]:
-    """Читає CSV-файл у UTF-8, перетворює поля на типізовані значення та перевіряє інваріанти."""
+    """Читає CSV у UTF-8, типізує поля та перевіряє інваріанти."""
     try:
         with path.open("r", encoding="utf-8", newline="") as source:
             reader = csv.DictReader(source)
